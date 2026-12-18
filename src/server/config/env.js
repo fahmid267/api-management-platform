@@ -1,0 +1,66 @@
+import "server-only";
+
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value || !value.trim()) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value.trim();
+}
+
+export function isProduction() {
+  return process.env.NODE_ENV === "production";
+}
+
+export function getAuthSecret() {
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (!secret) {
+    if (isProduction()) {
+      throw new Error("Missing required environment variable: AUTH_SECRET");
+    }
+    // Non-production deterministic fallback only for local/test environments without .env
+    return "dev-only-insecure-auth-secret-replace-in-production-32bytes";
+  }
+  if (secret.length < 32) {
+    throw new Error("AUTH_SECRET must be at least 32 characters long.");
+  }
+  return secret;
+}
+
+export function getOtpHmacSecret() {
+  const secret = process.env.OTP_HMAC_SECRET?.trim();
+  if (secret) {
+    if (secret.length < 32) {
+      throw new Error("OTP_HMAC_SECRET must be at least 32 characters long.");
+    }
+    return secret;
+  }
+  return getAuthSecret();
+}
+
+export function getAppUrl() {
+  return (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+}
+
+export function getResendConfig() {
+  return {
+    apiKey: process.env.RESEND_API_KEY?.trim() || "",
+    from: process.env.EMAIL_FROM?.trim() || "Keynest <noreply@example.com>",
+  };
+}
+
+export function getKmsConfig() {
+  return {
+    region: process.env.AWS_REGION?.trim() || "us-east-1",
+    keyId: process.env.AWS_KMS_KEY_ID?.trim() || "",
+    localMasterKey: process.env.KMS_LOCAL_MASTER_KEY?.trim() || "",
+  };
+}
+
+export function assertProductionSecrets() {
+  if (!isProduction()) return;
+  requireEnv("DATABASE_URL");
+  requireEnv("AUTH_SECRET");
+  requireEnv("AWS_KMS_KEY_ID");
+  requireEnv("RESEND_API_KEY");
+}
