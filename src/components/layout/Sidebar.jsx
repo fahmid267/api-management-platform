@@ -1,7 +1,8 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/cn";
+
 import {
   Clock,
   KeyRound,
@@ -12,17 +13,27 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    exact: true,
+  },
   { href: "/dashboard/credentials", label: "All Credentials", icon: KeyRound },
   { href: "/dashboard/favorites", label: "Favorites", icon: Star },
   { href: "/dashboard/recent", label: "Recently Updated", icon: Clock },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar({ user, onLogout, loggingOut, mobileOpen, onCloseMobile }) {
+export function Sidebar({
+  user,
+  onLogout,
+  loggingOut,
+  mobileOpen,
+  onCloseMobile,
+}) {
   const pathname = usePathname();
 
   const navContent = (
@@ -31,10 +42,11 @@ export function Sidebar({ user, onLogout, loggingOut, mobileOpen, onCloseMobile 
         <div className="flex items-center justify-between px-2 pb-4">
           <Link href="/dashboard" className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
-              <Shield className="h-3.5 w-3.5" />
+              {/* <Shield className="h-3.5 w-3.5" /> */}
+              <KeyRound className="h-3.5 w-3.5" />
             </span>
             <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-              KeyVault
+              Keynest
             </span>
           </Link>
           {onCloseMobile ? (
@@ -64,7 +76,7 @@ export function Sidebar({ user, onLogout, loggingOut, mobileOpen, onCloseMobile 
                   "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition",
                   active
                     ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -80,7 +92,9 @@ export function Sidebar({ user, onLogout, loggingOut, mobileOpen, onCloseMobile 
           <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
             {user?.name || "Developer"}
           </p>
-          <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{user?.email}</p>
+          <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+            {user?.email}
+          </p>
         </div>
         <button
           type="button"
