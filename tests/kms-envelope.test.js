@@ -52,8 +52,55 @@ function createMockKmsClient(expectedKeyId = "arn:aws:kms:us-east-1:111122223333
   };
 }
 
-describe("Envelope Encryption & AWS KMS Integration", () => {
+describe("Envelope Encryption", () => {
   const keyId = "arn:aws:kms:us-east-1:111122223333:key/test-key";
+
+  it("wraps data keys with the configured master key without using AWS", async () => {
+    const masterKey = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    const service = createEnvelopeEncryptionService({ localMasterKey: masterKey });
+    const encrypted = await service.encryptCredentialFields({
+      userId: "user_1",
+      credentialId: "cred_local",
+      fields: { apiKey: "local-encrypted-secret" },
+    });
+
+    expect(encrypted.kmsKeyId).toBe("local-master-key");
+    await expect(
+      service.decryptCredentialField({
+        userId: "user_1",
+        credentialId: "cred_local",
+        fieldName: "apiKey",
+        ...encrypted,
+      })
+    ).resolves.toBe("local-encrypted-secret");
+  });
+
+  it("supports the configured master key in production", async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+
+    try {
+      const masterKey = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+      const service = createEnvelopeEncryptionService({ localMasterKey: masterKey });
+      const encrypted = await service.encryptCredentialFields({
+        userId: "user_1",
+        credentialId: "cred_production",
+        fields: { apiKey: "production-encrypted-secret" },
+      });
+
+      expect(encrypted.kmsKeyId).toBe("local-master-key");
+      await expect(
+        service.decryptCredentialField({
+          userId: "user_1",
+          credentialId: "cred_production",
+          fieldName: "apiKey",
+          ...encrypted,
+        })
+      ).resolves.toBe("production-encrypted-secret");
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  });
 
   it("encrypts sensitive fields with unique nonces and decrypts individual fields accurately", async () => {
     const kmsClient = createMockKmsClient(keyId);

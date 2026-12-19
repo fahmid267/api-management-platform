@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { KMSClient, EncryptCommand, DecryptCommand } from "@aws-sdk/client-kms";
-import { getKmsConfig, isProduction } from "@/server/config/env";
+import { getKmsConfig } from "@/server/config/env";
 import { CREDENTIAL_SECRET_FIELDS } from "@/server/security/sanitize";
 
 export const ENCRYPTION_VERSION = 1;
@@ -37,7 +37,7 @@ function parseLocalMasterKey(rawKey) {
     ? Buffer.from(trimmed, "hex")
     : Buffer.from(trimmed, "base64");
   if (buf.length !== 32) {
-    throw new Error("KMS_LOCAL_MASTER_KEY must decode to exactly 32 bytes.");
+    throw new Error("CREDENTIAL_MASTER_KEY must decode to exactly 32 bytes.");
   }
   return buf;
 }
@@ -53,7 +53,7 @@ function wrapDekLocally(dekBuffer, masterKeyBuffer, encryptionContext) {
   const authTag = cipher.getAuthTag();
   return Buffer.from(
     JSON.stringify({
-      mode: "local-dev-kms",
+      mode: "local-master-key",
       iv: iv.toString("base64"),
       tag: authTag.toString("base64"),
       ct: ciphertext.toString("base64"),
@@ -64,7 +64,7 @@ function wrapDekLocally(dekBuffer, masterKeyBuffer, encryptionContext) {
 
 function unwrapDekLocally(wrappedBase64, masterKeyBuffer, encryptionContext) {
   const payload = JSON.parse(Buffer.from(wrappedBase64, "base64").toString("utf8"));
-  if (payload?.mode !== "local-dev-kms") {
+  if (payload?.mode !== "local-master-key" && payload?.mode !== "local-dev-kms") {
     throw new Error("Invalid local wrapped DEK payload.");
   }
   const iv = Buffer.from(payload.iv, "base64");
@@ -140,6 +140,18 @@ export function createEnvelopeEncryptionService(options = {}) {
     const keyId = options.keyId ?? config.keyId;
     const localMasterKey = options.localMasterKey ?? config.localMasterKey;
 
+    if (localMasterKey) {
+      const masterBuf = parseLocalMasterKey(localMasterKey);
+      try {
+        return {
+          encryptedDataKey: wrapDekLocally(dek, masterBuf, context),
+          kmsKeyId: "local-master-key",
+        };
+      } finally {
+        masterBuf.fill(0);
+      }
+    }
+
     if (keyId) {
       const kmsClient = options.kmsClient ?? getDefaultKmsClient(options.region ?? config.region);
       const command = new EncryptCommand({
@@ -157,20 +169,8 @@ export function createEnvelopeEncryptionService(options = {}) {
       };
     }
 
-    if (!isProduction() && localMasterKey) {
-      const masterBuf = parseLocalMasterKey(localMasterKey);
-      try {
-        return {
-          encryptedDataKey: wrapDekLocally(dek, masterBuf, context),
-          kmsKeyId: "local-dev-kms",
-        };
-      } finally {
-        masterBuf.fill(0);
-      }
-    }
-
     throw new Error(
-      "AWS_KMS_KEY_ID is not configured. Configure AWS KMS credentials and AWS_KMS_KEY_ID before encrypting credentials."
+      "Credential encryption is not configured. Set CREDENTIAL_MASTER_KEY to a 32-byte hex key."
     );
   }
 
@@ -179,7 +179,10 @@ export function createEnvelopeEncryptionService(options = {}) {
     const keyId = options.keyId ?? config.keyId;
     const localMasterKey = options.localMasterKey ?? config.localMasterKey;
 
-    if (storedKmsKeyId === "local-dev-kms" && !isProduction() && localMasterKey) {
+    if (storedKmsKeyId === "local-master-key" || storedKmsKeyId === "local-dev-kms") {
+      if (!localMasterKey) {
+        throw new Error("CREDENTIAL_MASTER_KEY is required to decrypt this credential.");
+      }
       const masterBuf = parseLocalMasterKey(localMasterKey);
       try {
         return unwrapDekLocally(encryptedDataKey, masterBuf, context);
@@ -189,15 +192,7 @@ export function createEnvelopeEncryptionService(options = {}) {
     }
 
     if (!keyId && !options.kmsClient) {
-      if (!isProduction() && localMasterKey) {
-        const masterBuf = parseLocalMasterKey(localMasterKey);
-        try {
-          return unwrapDekLocally(encryptedDataKey, masterBuf, context);
-        } finally {
-          masterBuf.fill(0);
-        }
-      }
-      throw new Error("AWS_KMS_KEY_ID is not configured.");
+      throw new Error("Credential encryption is not configured.");
     }
 
     const kmsClient = options.kmsClient ?? getDefaultKmsClient(options.region ?? config.region);

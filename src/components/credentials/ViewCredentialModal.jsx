@@ -160,7 +160,7 @@ function ViewCredentialContent({ credential, onClose, onEdit }) {
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>
-            Each field is decrypted individually on the server via AWS KMS and cleared from memory
+            Each field is decrypted individually on the server and cleared from memory
             when you close this dialog.
           </span>
         </div>

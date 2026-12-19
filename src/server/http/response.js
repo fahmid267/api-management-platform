@@ -79,6 +79,17 @@ export function handleApiError(err, fallbackMessage = "An unexpected error occur
     );
   }
 
+  if (
+    err?.message?.includes("Credential encryption is not configured") ||
+    err?.message?.includes("CREDENTIAL_MASTER_KEY")
+  ) {
+    return jsonError(
+      "Credential encryption is not configured correctly. Set CREDENTIAL_MASTER_KEY to a persistent 32-byte hex key.",
+      503,
+      "CREDENTIAL_ENCRYPTION_NOT_CONFIGURED"
+    );
+  }
+
   // Never leak internal error details or secrets in API responses
   console.error("[api] Unhandled error:", err?.code || err?.name || "ERROR");
   return jsonError(fallbackMessage, 500, "INTERNAL_ERROR");

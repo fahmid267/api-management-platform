@@ -1,7 +1,6 @@
 "use client";
-
-import { createContext, useContext, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopNav } from "@/components/layout/TopNav";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -52,7 +51,7 @@ export function AppShell({ user, children }) {
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
+      router.push("/");
       router.refresh();
     } catch {
       toast({

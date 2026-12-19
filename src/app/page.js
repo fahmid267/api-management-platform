@@ -41,7 +41,7 @@ export default async function HomePage() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            AWS KMS Envelope Encryption + AES-256-GCM
+            Envelope Encryption + AES-256-GCM
           </div>
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
             One secure vault for every API key, secret, and token.
@@ -73,7 +73,7 @@ export default async function HomePage() {
             <Lock className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
             <h2 className="mt-4 text-sm font-semibold">Envelope Encryption at Rest</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Every credential generates a unique 256-bit DEK wrapped by AWS KMS, with field-level
+              Every credential generates a unique 256-bit DEK wrapped by a server-side master key, with field-level
               AES-256-GCM authenticated encryption bound to user and record context.
             </p>
           </div>

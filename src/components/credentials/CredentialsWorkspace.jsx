@@ -312,7 +312,7 @@ export function CredentialsWorkspace({
           <EmptyState
             icon={KeyRound}
             title="Your credential vault is empty"
-            description="Store your OpenAI, Anthropic, AWS, Stripe, GitHub, and custom service keys safely with AWS KMS envelope encryption."
+            description="Store your OpenAI, Anthropic, AWS, Stripe, GitHub, and custom service keys safely with AES-256-GCM envelope encryption."
             actionLabel="Add your first API Key"
             onAction={() => setAddOpen(true)}
           />

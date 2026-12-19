@@ -53,7 +53,10 @@ export function getKmsConfig() {
   return {
     region: process.env.AWS_REGION?.trim() || "us-east-1",
     keyId: process.env.AWS_KMS_KEY_ID?.trim() || "",
-    localMasterKey: process.env.KMS_LOCAL_MASTER_KEY?.trim() || "",
+    localMasterKey:
+      process.env.CREDENTIAL_MASTER_KEY?.trim() ||
+      process.env.KMS_LOCAL_MASTER_KEY?.trim() ||
+      "",
   };
 }
 
@@ -61,6 +64,14 @@ export function assertProductionSecrets() {
   if (!isProduction()) return;
   requireEnv("DATABASE_URL");
   requireEnv("AUTH_SECRET");
-  requireEnv("AWS_KMS_KEY_ID");
+  if (
+    !process.env.CREDENTIAL_MASTER_KEY?.trim() &&
+    !process.env.KMS_LOCAL_MASTER_KEY?.trim() &&
+    !process.env.AWS_KMS_KEY_ID?.trim()
+  ) {
+    throw new Error(
+      "Missing required environment variable: CREDENTIAL_MASTER_KEY (32-byte hex key)"
+    );
+  }
   requireEnv("RESEND_API_KEY");
 }

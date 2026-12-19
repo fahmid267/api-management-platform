@@ -20,7 +20,7 @@ export default function AuthLayout({ children }) {
       <main className="mx-auto my-8 w-full max-w-md">{children}</main>
 
       <footer className="mx-auto w-full max-w-md text-center text-xs text-zinc-500 dark:text-zinc-500">
-        Protected by Argon2id, HttpOnly sessions, and AWS KMS envelope encryption.
+        Protected by Argon2id, HttpOnly sessions, and AES-256-GCM envelope encryption.
       </footer>
     </div>
   );

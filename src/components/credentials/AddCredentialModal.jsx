@@ -164,7 +164,7 @@ export function AddCredentialModal({ open, onClose, onCreated }) {
             </h2>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
               <Lock className="h-3.5 w-3.5 text-emerald-500" />
-              Sensitive fields are encrypted on the server with AES-256-GCM & AWS KMS.
+              Sensitive fields are encrypted on the server with AES-256-GCM.
             </p>
           </div>
           <button

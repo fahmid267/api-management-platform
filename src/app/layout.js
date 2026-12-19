@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "Keynest — Secure API Key & Credential Vault",
   description:
-    "Centralized developer vault for API keys, client secrets, and access tokens protected by AWS KMS envelope encryption and AES-256-GCM.",
+    "Centralized developer vault for API keys, client secrets, and access tokens protected by envelope encryption and AES-256-GCM.",
 };
 
 const themeInitScript = `
