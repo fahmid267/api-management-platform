@@ -47,7 +47,7 @@ export default async function HomePage() {
             One secure vault for every API key, secret, and token.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-            Stop jumping between OpenAI, Anthropic, AWS, Stripe, Firebase, and GitHub consoles.
+            Stop jumping between multiple platform dashboards.
             Centralize your application credentials with per-record 256-bit data keys, strict
             server-side authorization, and full audit trails.
           </p>

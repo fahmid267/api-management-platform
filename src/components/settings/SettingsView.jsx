@@ -1,7 +1,9 @@
 "use client";
-
-import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useToast } from "@/components/providers/ToastProvider";
+import { SECRET_FIELD_LABELS } from "@/lib/platforms";
+
 import {
   AlertTriangle,
   Bell,
@@ -14,7 +16,60 @@ import {
   Shield,
   Trash2,
 } from "lucide-react";
-import { useToast } from "@/components/providers/ToastProvider";
+
+const AUDIT_ACTION_LABELS = {
+  EMAIL_VERIFIED: "Email verified",
+  LOGIN_SUCCESS: "Login successful",
+  LOGIN_FAILED: "Login failed",
+  LOGOUT: "Logged out",
+  SESSION_REVOKED: "Session revoked",
+  ALL_SESSIONS_REVOKED: "All sessions revoked",
+  PASSWORD_CHANGED: "Password changed",
+  PASSWORD_RESET: "Password reset",
+  CREDENTIAL_CREATED: "Credential created",
+  CREDENTIAL_UPDATED: "Credential updated",
+  CREDENTIAL_DELETED: "Credential deleted",
+  CREDENTIAL_REVEALED: "Credential revealed",
+  CREDENTIAL_COPIED: "Credential copied",
+  ACCOUNT_UPDATED: "Account updated",
+  ACCOUNT_DELETED: "Account deleted",
+};
+
+function formatAuditAction(action) {
+  const baseLabel = AUDIT_ACTION_LABELS[action];
+  if (!baseLabel) {
+    return String(action || "Activity")
+      .toLowerCase()
+      .split("_")
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  }
+  return baseLabel;
+}
+
+function getCredentialFieldLabel(metadata = {}) {
+  if (typeof metadata.fieldName === "string" && metadata.fieldName !== "[REDACTED]") {
+    return SECRET_FIELD_LABELS[metadata.fieldName] || null;
+  }
+
+  if (Array.isArray(metadata.presentFields)) {
+    const labels = metadata.presentFields
+      .map((fieldName) => SECRET_FIELD_LABELS[fieldName])
+      .filter(Boolean);
+    if (labels.length > 0) return [...new Set(labels)].join(", ");
+  }
+
+  if (Array.isArray(metadata.changedSecrets)) {
+    const labels = metadata.changedSecrets
+      .map((entry) => String(entry).split(":")[0])
+      .map((fieldName) => SECRET_FIELD_LABELS[fieldName])
+      .filter(Boolean);
+    if (labels.length > 0) return [...new Set(labels)].join(", ");
+  }
+
+  return null;
+}
 
 export function SettingsView() {
   const router = useRouter();
@@ -454,11 +509,11 @@ export function SettingsView() {
                   className="flex items-center justify-between rounded-lg border border-zinc-100 px-3 py-2 text-xs dark:border-zinc-900"
                 >
                   <div>
-                    <span className="font-mono font-medium text-zinc-800 dark:text-zinc-200">
-                      {item.action}
+                    <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                      {formatAuditAction(item.action)}
                     </span>
                     <p className="text-[11px] text-zinc-500">
-                      IP: {item.ipAddress || "unknown"}
+                      {item.userAgent ? item.userAgent.slice(0, 64) : "Unknown device"}
                     </p>
                   </div>
                   <span className="text-[11px] tabular-nums text-zinc-400">
@@ -485,14 +540,16 @@ export function SettingsView() {
                   className="flex items-center justify-between rounded-lg border border-zinc-100 px-3 py-2 text-xs dark:border-zinc-900"
                 >
                   <div>
-                    <span className="font-mono font-medium text-zinc-800 dark:text-zinc-200">
-                      {item.action}
+                    <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                      {formatAuditAction(item.action)}
                     </span>
                     <p className="text-[11px] text-zinc-500">
                       {item.metadata?.platformName
                         ? `${item.metadata.platformName} — ${item.metadata.credentialName || ""}`
                         : "Credential event"}
-                      {item.metadata?.fieldName ? ` (${item.metadata.fieldName})` : ""}
+                      {getCredentialFieldLabel(item.metadata)
+                        ? ` · ${getCredentialFieldLabel(item.metadata)}`
+                        : ""}
                     </p>
                   </div>
                   <span className="text-[11px] tabular-nums text-zinc-400">
@@ -506,7 +563,7 @@ export function SettingsView() {
       </div>
 
       {/* Security Architecture & Future Roadmap (honestly labeled) */}
-      <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
+      {/* <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-emerald-500" />
           <h2 className="text-base font-semibold">Security Architecture & Upcoming Capabilities</h2>
@@ -534,7 +591,7 @@ export function SettingsView() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* Danger Zone */}
       <section className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-6">

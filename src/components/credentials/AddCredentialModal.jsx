@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Plus, Star, X } from "lucide-react";
 import { createCredentialSchema } from "@/lib/validation";
-import { CREDENTIAL_TYPES, PLATFORM_PRESETS, SUGGESTED_TAGS } from "@/lib/platforms";
+import { CREDENTIAL_TYPES, SUGGESTED_TAGS } from "@/lib/platforms";
 import { TagPill } from "@/components/ui/TagPill";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -192,24 +192,12 @@ export function AddCredentialModal({ open, onClose, onCreated }) {
             >
               Platform Name <span className="text-rose-500">*</span>
             </label>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {PLATFORM_PRESETS.slice(0, 8).map((p) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  onClick={() => setValue("platformName", p.name, { shouldValidate: true })}
-                  className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600"
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
             <input
               id="platformName"
               type="text"
-              placeholder="e.g. OpenAI, Stripe, AWS, or custom platform"
+              placeholder="e.g. a cloud, AI, payment, or custom platform"
               {...register("platformName")}
-              className="mt-2 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:focus:border-zinc-400"
+              className="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:focus:border-zinc-400"
             />
             {errors.platformName ? (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
