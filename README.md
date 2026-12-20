@@ -129,7 +129,7 @@ npm run build
 2. Import the project into Vercel (root directory: `keynest`).
 3. Provision a managed PostgreSQL database (e.g., Neon, Supabase, or Vercel Postgres) and set `DATABASE_URL`.
 4. Add all required environment variables (`APP_URL`, `AUTH_SECRET`, `OTP_HMAC_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `CREDENTIAL_MASTER_KEY`).
-5. Run `npx prisma migrate deploy` against your production database before or during deployment.
+5. The configured Vercel build runs `prisma migrate deploy` before generating Prisma Client and building the app. Redeploy after setting `DATABASE_URL` to migrate an existing deployment. You can also run `npx prisma migrate deploy` manually against the production database before deployment.
 6. Verify HTTPS is enforced (Vercel provides HTTPS automatically) and review `next.config.mjs` security headers.
 
 ---
