@@ -51,6 +51,15 @@ function renderEmailShell({ title, preview, bodyHtml }) {
 </html>`;
 }
 
+function createVerificationEmailError() {
+  const err = new Error(
+    "Your account may have been created, but the verification email could not be sent. Check the Resend API key and verified sender address in deployment settings, then try again."
+  );
+  err.status = 503;
+  err.code = "EMAIL_DELIVERY_FAILED";
+  return err;
+}
+
 export async function sendVerificationCodeEmail({ to, code }) {
   const client = getClient();
   const { from } = getResendConfig();
@@ -71,16 +80,31 @@ export async function sendVerificationCodeEmail({ to, code }) {
     `,
   });
 
-  const result = await client.emails.send({
-    from,
-    to,
-    subject: "Verify your email — Keynest",
-    html,
-    text: `Your Keynest verification code is: ${code}\n\nThis code expires in 10 minutes and can only be used once.`,
-  });
+  let result;
+  try {
+    result = await client.emails.send({
+      from,
+      to,
+      subject: "Verify your email — Keynest",
+      html,
+      text: `Your Keynest verification code is: ${code}\n\nThis code expires in 10 minutes and can only be used once.`,
+    });
+  } catch (err) {
+    console.error(
+      "[email] Verification delivery failed:",
+      err?.name || "UNKNOWN",
+      err?.statusCode || err?.code || "UNKNOWN"
+    );
+    throw createVerificationEmailError();
+  }
 
   if (result?.error) {
-    throw new Error(result.error.message || "Failed to send verification email.");
+    console.error(
+      "[email] Verification delivery rejected:",
+      result.error.name || "UNKNOWN",
+      result.error.statusCode || result.error.code || "UNKNOWN"
+    );
+    throw createVerificationEmailError();
   }
   return result;
 }

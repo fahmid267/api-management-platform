@@ -43,9 +43,17 @@ export function getAppUrl() {
 }
 
 export function getResendConfig() {
+  const from = process.env.EMAIL_FROM?.trim();
+  if (isProduction() && !from) {
+    const err = new Error("EMAIL_FROM is required in production. Set it to a verified sender address.");
+    err.status = 503;
+    err.code = "EMAIL_NOT_CONFIGURED";
+    throw err;
+  }
+
   return {
     apiKey: process.env.RESEND_API_KEY?.trim() || "",
-    from: process.env.EMAIL_FROM?.trim() || "Keynest <noreply@example.com>",
+    from: from || "Keynest <noreply@example.com>",
   };
 }
 
